@@ -11,7 +11,9 @@ import java.awt.Font;
 import java.awt.Image;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * One place for every colour, font and small styling helper used by the screens.
@@ -49,6 +51,9 @@ public class Theme {
     public static final Font BOLD_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 14);
     public static final Font SMALL_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 11);
     public static final Font LOG_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 13);
+
+    // Paths already reported in the console (so each picture is announced only once per run).
+    private static final Set<String> reportedSprites = new HashSet<>();
 
     private Theme() {
         // Utility class: nobody should write "new Theme()".
@@ -199,6 +204,11 @@ public class Theme {
             System.err.println("[Sprite] File not found: " + path
                     + "  (looked from working directory: " + System.getProperty("user.dir") + ")");
             return null;
+        }
+
+        // Tell the user EXACTLY which file is being used: this is the file to edit or replace.
+        if (reportedSprites.add(file.getAbsolutePath())) {
+            System.out.println("[Sprite] " + path + "  ->  " + file.getAbsolutePath());
         }
 
         ImageIcon original = new ImageIcon(file.getPath());
