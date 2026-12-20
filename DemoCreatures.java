@@ -44,11 +44,11 @@ public class DemoCreatures {
                 }, "sprites/ginger-shot.png"));
 
         // These three use the helper below to avoid repeating the 4 moves.
-        creatures.add(new Creature("Diego", "Fire",
-                42, 4, 14, 2, 12, 2, 10, 2, 1, makeMoves("Fire"), "sprites/diego.png"));
+        creatures.add(new Creature("Diogo", "Fire",
+                42, 4, 14, 2, 12, 2, 10, 2, 1, makeMoves("Fire"), "sprites/diogo.png"));
 
-        creatures.add(new Creature("Lyia", "Water",
-                40, 4, 14, 2, 11, 2, 13, 2, 1, makeMoves("Water"), "sprites/lyia.png"));
+        creatures.add(new Creature("Liah", "Water",
+                40, 4, 14, 2, 11, 2, 13, 2, 1, makeMoves("Water"), "sprites/liah.png"));
 
         creatures.add(new Creature("Leonardo (Final Boss)", "Grass",
                 48, 5, 16, 2, 14, 2, 12, 2, 1, makeMoves("Grass"), "sprites/leonardo.png"));
@@ -67,3 +67,4 @@ public class DemoCreatures {
         };
     }
 }
+
