@@ -10,6 +10,8 @@ import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Image;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * One place for every colour, font and small styling helper used by the screens.
@@ -138,17 +140,74 @@ public class Theme {
     }
 
     /**
+     * Finds a project file such as "sprites/diego.png".
+     * 1) first the normal way: relative to the folder the program was started from;
+     * 2) if that fails, the same relative path is tried in the parent folders of the working
+     *    directory and of the compiled classes, and in the folders directly inside them (so it
+     *    still works if the IDE starts the program from a sub-folder or from the folder ABOVE the project).
+     * Returns null when the file cannot be found anywhere.
+     */
+    public static File findFile(String path) {
+        File direct = new File(path);
+        if (direct.exists()) return direct;
+
+        List<File> starts = new ArrayList<>();
+        starts.add(new File(System.getProperty("user.dir")));   // where the program was started
+        try {
+            // where the compiled .class files live (inside the project, e.g. the "out" folder)
+            starts.add(new File(Theme.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+        } catch (Exception exception) {
+            // not available: ignore and use only the working directory
+        }
+
+        for (File start : starts) {
+            File folder = start.getAbsoluteFile();
+            for (int level = 0; level < 5 && folder != null; level++) {   // walk up at most 5 folders
+                File candidate = new File(folder, path);
+                if (candidate.exists()) return candidate;
+
+                // Also look one level DOWN: the project may sit inside a folder of the same
+                // repository (for example repo/CreatureBattle_GUI/sprites/...).
+                File[] children = folder.listFiles();
+                if (children != null) {
+                    for (File child : children) {
+                        if (child.isDirectory()) {
+                            File inside = new File(child, path);
+                            if (inside.exists()) return inside;
+                        }
+                    }
+                }
+                folder = folder.getParentFile();
+            }
+        }
+        return null;
+    }
+
+    /**
      * Loads an image file and shrinks it to fit in a size x size box, keeping its proportions.
      * Returns null when the path is empty, the file is missing or it is not a readable image.
+     * When something goes wrong it prints the reason in the console, so a missing picture
+     * is no longer a silent problem.
      */
     public static ImageIcon loadSprite(String path, int size) {
-        if (path == null || path.isEmpty()) return null;
-        if (!new File(path).exists()) return null;
+        if (path == null || path.isEmpty()) {
+            System.err.println("[Sprite] This creature has no image path saved.");
+            return null;
+        }
+        File file = findFile(path);
+        if (file == null) {
+            System.err.println("[Sprite] File not found: " + path
+                    + "  (looked from working directory: " + System.getProperty("user.dir") + ")");
+            return null;
+        }
 
-        ImageIcon original = new ImageIcon(path);
+        ImageIcon original = new ImageIcon(file.getPath());
         int width = original.getIconWidth();
         int height = original.getIconHeight();
-        if (width <= 0 || height <= 0) return null;
+        if (width <= 0 || height <= 0) {
+            System.err.println("[Sprite] Not a readable image: " + file.getAbsolutePath());
+            return null;
+        }
 
         double scale = (double) size / Math.max(width, height);
         int newWidth = (int) Math.round(width * scale);
